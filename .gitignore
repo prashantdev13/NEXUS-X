@@ -1,0 +1,35 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Logs
+16_LOGS/*
+!16_LOGS/.gitkeep
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+
+# Local personal data
+12_DATA_CENTER/personal/
+14_MODEL_CENTER/downloads/
+
+# Backups
+18_BACKUPS/*
+!18_BACKUPS/.gitkeep
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Local code backups
+*_backup_*.py
+
+# Local hardware and health reports
+15_SYSTEM_INTELLIGENCE/hardware_report.json
+15_SYSTEM_INTELLIGENCE/health_report.json

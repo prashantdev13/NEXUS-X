@@ -1,0 +1,27 @@
+{
+  "system": {
+    "name": "NEXUS X",
+    "version": "0.1.0",
+    "codename": "Foundation",
+    "environment": "development"
+  },
+  "runtime": {
+    "python": "3.12",
+    "low_resource_mode": true,
+    "max_active_models": 1
+  },
+  "storage": {
+    "personal_data": "12_DATA_CENTER/personal",
+    "models": "14_MODEL_CENTER/downloads",
+    "logs": "16_LOGS",
+    "backups": "18_BACKUPS"
+  },
+  "security": {
+    "require_approval_for_sensitive_actions": true,
+    "allow_unrestricted_shell": false
+  },
+  "interface": {
+    "theme": "dark",
+    "accent": "cyan"
+  }
+}

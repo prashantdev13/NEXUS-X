@@ -33,3 +33,6 @@ Thumbs.db
 # Local hardware and health reports
 15_SYSTEM_INTELLIGENCE/hardware_report.json
 15_SYSTEM_INTELLIGENCE/health_report.json
+
+# Local NEXUS memory database
+03_UNIFIED_MEMORY/memory_store.json

@@ -1,0 +1,26 @@
+{
+  "registry_version": "1.0",
+  "modules": [
+    {"id": "STARTUP", "folder": "00_STARTUP", "status": "ACTIVE"},
+    {"id": "CENTRAL_BRAIN", "folder": "01_CENTRAL_BRAIN", "status": "ACTIVE"},
+    {"id": "INTELLIGENCE", "folder": "02_INTELLIGENCE", "status": "PLANNED"},
+    {"id": "UNIFIED_MEMORY", "folder": "03_UNIFIED_MEMORY", "status": "PLANNED"},
+    {"id": "SKILL_CENTER", "folder": "04_SKILL_CENTER", "status": "PLANNED"},
+    {"id": "DEVICE_CONTROL", "folder": "05_DEVICE_CONTROL", "status": "PLANNED"},
+    {"id": "MULTIMODAL", "folder": "06_MULTIMODAL", "status": "PLANNED"},
+    {"id": "AUTONOMY", "folder": "07_AUTONOMY", "status": "PLANNED"},
+    {"id": "KNOWLEDGE_LAB", "folder": "08_KNOWLEDGE_LAB", "status": "PLANNED"},
+    {"id": "DEVELOPMENT_LAB", "folder": "09_DEVELOPMENT_LAB", "status": "PLANNED"},
+    {"id": "SECURITY_CENTER", "folder": "10_SECURITY_CENTER", "status": "PLANNED"},
+    {"id": "INTERFACE", "folder": "11_INTERFACE", "status": "PLANNED"},
+    {"id": "DATA_CENTER", "folder": "12_DATA_CENTER", "status": "PLANNED"},
+    {"id": "PORTABLE_SYSTEM", "folder": "13_PORTABLE_SYSTEM", "status": "PLANNED"},
+    {"id": "MODEL_CENTER", "folder": "14_MODEL_CENTER", "status": "PLANNED"},
+    {"id": "SYSTEM_INTELLIGENCE", "folder": "15_SYSTEM_INTELLIGENCE", "status": "ACTIVE"},
+    {"id": "LOGS", "folder": "16_LOGS", "status": "PLANNED"},
+    {"id": "CONFIG", "folder": "17_CONFIG", "status": "ACTIVE"},
+    {"id": "BACKUPS", "folder": "18_BACKUPS", "status": "PLANNED"},
+    {"id": "DOCUMENTATION", "folder": "19_DOCUMENTATION", "status": "PLANNED"},
+    {"id": "EXTENSIONS", "folder": "20_EXTENSIONS", "status": "PLANNED"}
+  ]
+}

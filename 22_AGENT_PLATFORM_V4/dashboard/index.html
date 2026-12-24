@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS X V4</title>
+<style>
+body{margin:0;padding:24px;background:#101827;color:#edf2f7;font-family:Segoe UI,Arial}
+main{max-width:900px;margin:auto}
+section{background:#1a293e;padding:20px;margin:16px 0;border-radius:10px}
+input,textarea{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:12px;background:#101827;color:white;border:1px solid #475569}
+button{padding:10px 16px;margin:5px;background:#2563eb;color:white;border:0;border-radius:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1220;padding:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>NEXUS X — AGENT PLATFORM V4</h1>
+<p>Local platform | Project-only data | Execution disabled</p>
+<section>
+<h2>Platform Health</h2>
+<button onclick="refresh()">Refresh</button>
+<pre id="health">Loading...</pre>
+</section>
+<section>
+<h2>Persistent Memory</h2>
+<input id="memory" placeholder="Memory content">
+<button onclick="saveMemory()">Save Memory</button>
+<input id="query" placeholder="Search memory">
+<button onclick="recallMemory()">Recall</button>
+<pre id="memoryResult">Ready.</pre>
+</section>
+<section>
+<h2>Agent Workflow</h2>
+<input id="title" placeholder="Task title">
+<textarea id="description" placeholder="Task description"></textarea>
+<button onclick="createWorkflow()">Prepare Workflow</button>
+<pre id="workflow">No workflow yet.</pre>
+</section>
+<section>
+<h2>Self Test</h2>
+<button onclick="selfTest()">Run Self Test</button>
+<pre id="test">Not run.</pre>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -36,3 +36,8 @@ Thumbs.db
 
 # Local NEXUS memory database
 03_UNIFIED_MEMORY/memory_store.json
+# Public GitHub safety - installed Ollama software stays local
+14_MODEL_CENTER/OllamaApp/
+14_MODEL_CENTER/OllamaSetup.exe
+# Local backups and accidental files
+23_UNIFIED_PLATFORM_V6/tests/test_v6_real_security_integration.py.backup

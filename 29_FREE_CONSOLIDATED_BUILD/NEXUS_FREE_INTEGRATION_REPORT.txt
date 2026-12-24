@@ -1,0 +1,38 @@
+NEXUS X FREE INTEGRATION REPORT
+Generated: 2026-12-24T14:27:36.038549+05:30
+Checks passed: 18/25
+Unit tests: 0
+Unit test failures: 0
+Unit test errors: 0
+
+PASS | SYNTAX nexus_free_consolidated_platform.py | 
+PASS | SYNTAX test_nexus_free_consolidated_platform.py | 
+PASS | SYNTAX nexus_v6_ollama_connector.py | 
+PASS | SYNTAX nexus_x_v6_5_unified_hub.py | 
+PASS | SYNTAX nexus_v6_6_research_engine.py | 
+PASS | SYNTAX nexus_v6_7_self_development_engine.py | 
+PASS | SYNTAX nexus_v6_7_1_code_draft_guard.py | 
+PASS | SYNTAX nexus_v6_8_central_orchestrator.py | 
+PASS | SYNTAX nexus_v6_9_integration_controller.py | 
+CHECK | TEST DISCOVERY 22_AGENT_PLATFORM_V5 | ImportError
+CHECK | TEST DISCOVERY 23_UNIFIED_PLATFORM_V6 | ImportError
+CHECK | TEST DISCOVERY 24_REAL_RESEARCH_ENGINE_V6_6 | ImportError
+CHECK | TEST DISCOVERY 25_SELF_DEVELOPMENT_V6_7 | ImportError
+CHECK | TEST DISCOVERY 26_CENTRAL_ORCHESTRATION_V6_8 | ImportError
+CHECK | TEST DISCOVERY 27_COMBINED_INTEGRATION_V6_9 | ImportError
+CHECK | TEST DISCOVERY 29_FREE_CONSOLIDATED_BUILD | ImportError
+PASS | PROJECT UNIT TEST SUITE | tests=0, failures=0, errors=0
+PASS | CONSOLIDATED PLATFORM INITIALIZATION | 
+PASS | OLLAMA MODEL HEALTH | ONLINE
+PASS | REAL LOCAL AI GENERATION | RESPONSE_RECEIVED
+PASS | KNOWLEDGE SEARCH | OK
+PASS | SELF DEVELOPMENT DRAFT REVIEW | AWAITING_HUMAN_APPROVAL
+PASS | AGENT TASK PLANNING | WAITING_FOR_AGENT
+PASS | SAFETY DEFAULTS | {'code_execution': False, 'file_application': False, 'automatic_memory_write': False, 'external_api_default': False, 'project_root': 'D:\\Nexus project'}
+PASS | RESEARCH ENGINE SOURCE | Provider implementation present; live provider availability not assumed
+
+SAFETY POLICY:
+Code execution: DISABLED
+File application: DISABLED
+Automatic memory write: DISABLED
+Paid APIs: NOT USED

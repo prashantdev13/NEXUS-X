@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>NEXUS X V4.1 Dashboard</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#101827;color:#edf2f7;font-family:Segoe UI,Arial,sans-serif}
+main{max-width:1100px;margin:auto}
+header{padding:20px 0}
+h1{margin:0;color:#60a5fa}
+.subtitle{color:#94a3b8}
+section{background:#1a293e;padding:20px;margin:16px 0;border:1px solid #334155;border-radius:12px}
+h2{margin-top:0;color:#93c5fd}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+input,textarea{display:block;width:100%;margin:10px 0;padding:12px;background:#101827;color:white;border:1px solid #475569;border-radius:6px}
+textarea{min-height:90px;resize:vertical}
+button{padding:10px 16px;margin:5px 4px 5px 0;background:#2563eb;color:white;border:0;border-radius:6px;cursor:pointer}
+button:hover{background:#1d4ed8}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1220;padding:14px;border-radius:8px;min-height:45px}
+.status{color:#4ade80}
+footer{color:#94a3b8;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>NEXUS X — AGENT PLATFORM V4.1</h1>
+<p class="subtitle">Local platform | Persistent memory | Human-controlled | Execution disabled</p>
+</header>
+
+<section>
+<h2>System Health</h2>
+<button onclick="refreshAll()">Refresh All</button>
+<pre id="health">Loading...</pre>
+</section>
+
+<div class="grid">
+<section>
+<h2>AI Connection</h2>
+<button onclick="loadAI()">Check AI Status</button>
+<pre id="ai">Not checked.</pre>
+</section>
+
+<section>
+<h2>Self Test</h2>
+<button onclick="runSelfTest()">Run Self Test</button>
+<pre id="test">Not run.</pre>
+</section>
+</div>
+
+<section>
+<h2>Persistent Memory</h2>
+<input id="memory" maxlength="5000" placeholder="Enter memory content">
+<input id="category" maxlength="100" value="development" placeholder="Category">
+<input id="tags" maxlength="500" placeholder="Tags separated by commas">
+<button onclick="saveMemory()">Save Memory</button>
+<hr>
+<input id="query" maxlength="500" placeholder="Search memory">
+<button onclick="recallMemory()">Recall Memory</button>
+<pre id="memoryResult">Ready.</pre>
+</section>
+
+<section>
+<h2>Agent Workflow</h2>
+<input id="title" maxlength="200" placeholder="Task title">
+<textarea id="description" maxlength="5000" placeholder="Task description"></textarea>
+<button onclick="createWorkflow()">Prepare Workflow</button>
+<pre id="workflow">No workflow yet.</pre>
+</section>
+
+<section>
+<h2>Security Inspection</h2>
+<textarea id="securityContent" maxlength="10000" placeholder="Paste code or text for inspection. It will be inspected, not executed."></textarea>
+<button onclick="inspectSecurity()">Inspect Content</button>
+<pre id="securityResult">Ready.</pre>
+</section>
+
+<section>
+<h2>Research Request Preparation</h2>
+<input id="researchQuery" maxlength="1000" placeholder="Enter research topic">
+<button onclick="prepareResearch()">Prepare Request</button>
+<pre id="researchResult">Live research is not connected.</pre>
+</section>
+
+<footer>NEXUS X V4.1 | Localhost only | Execution disabled</footer>
+</main>
+<script src="/app_v4_1.js"></script>
+</body>
+</html>

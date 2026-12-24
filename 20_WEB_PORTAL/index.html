@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d18">
+    <title>NEXUS X | AI Command Center</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <div class="logo">N</div>
+        <div>
+            <h1>NEXUS X</h1>
+            <span>INTELLIGENT SYSTEM PLATFORM</span>
+        </div>
+    </div>
+    <div class="top-status">
+        <span class="pulse"></span>
+        LOCAL SYSTEM
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <div class="eyebrow">NEXT GENERATION AI PLATFORM</div>
+        <h2>Welcome to <span>NEXUS X</span></h2>
+        <p>
+            One command center for intelligence, memory,
+            security and supervised development.
+        </p>
+        <div class="hero-actions">
+            <button id="refreshBtn">Refresh System</button>
+            <button id="testBtn" class="secondary">Run System Tests</button>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">LIVE MONITORING</div>
+                <h2>System Overview</h2>
+            </div>
+            <span id="connection" class="status">Connecting...</span>
+        </div>
+
+        <div class="grid">
+            <article class="panel">
+                <div class="panel-label">CORE RUNTIME</div>
+                <div class="metric" id="runtimeStatus">Checking</div>
+                <p>Runtime V7</p>
+            </article>
+
+            <article class="panel">
+                <div class="panel-label">INTELLIGENT MEMORY</div>
+                <div class="metric" id="memoryStatus">Checking</div>
+                <p>Memory V1</p>
+            </article>
+
+            <article class="panel">
+                <div class="panel-label">SECURITY</div>
+                <div class="metric" id="securityStatus">Checking</div>
+                <p>Security Adapter V5</p>
+            </article>
+
+            <article class="panel">
+                <div class="panel-label">EXECUTION CONTROL</div>
+                <div class="metric safe" id="executionStatus">Checking</div>
+                <p>Human-supervised mode</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">PLATFORM MODULES</div>
+                <h2>NEXUS Capabilities</h2>
+            </div>
+        </div>
+
+        <div class="grid modules">
+            <article class="panel">
+                <div class="module-icon">01</div>
+                <h3>Central Brain</h3>
+                <p>Runtime integration and response validation.</p>
+            </article>
+
+            <article class="panel">
+                <div class="module-icon">02</div>
+                <h3>Intelligent Memory</h3>
+                <p>Memory storage and retrieval infrastructure.</p>
+            </article>
+
+            <article class="panel">
+                <div class="module-icon">03</div>
+                <h3>Security Center</h3>
+                <p>Approval controls and project protection.</p>
+            </article>
+
+            <article class="panel">
+                <div class="module-icon">04</div>
+                <h3>Autonomy System</h3>
+                <p>Supervised task planning and lifecycle.</p>
+            </article>
+
+            <article class="panel">
+                <div class="module-icon">05</div>
+                <h3>Development Lab</h3>
+                <p>Code drafting, review and workflow foundation.</p>
+            </article>
+
+            <article class="panel">
+                <div class="module-icon">06</div>
+                <h3>Local AI</h3>
+                <p>Local model integration is a separate pending stage.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">DIAGNOSTICS</div>
+                <h2>System Test Results</h2>
+            </div>
+        </div>
+        <div class="panel test-panel">
+            <pre id="testResults">Tests have not been requested yet.</pre>
+        </div>
+    </section>
+
+    <section class="notice">
+        <strong>Safety Mode Active</strong>
+        <p>
+            Website is read-only. No file modification, command execution,
+            autonomous coding or external publishing is enabled.
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    NEXUS X <span>•</span> Local Development Build
+    <div>Supervised Intelligence Platform</div>
+</footer>
+
+</body>
+</html>

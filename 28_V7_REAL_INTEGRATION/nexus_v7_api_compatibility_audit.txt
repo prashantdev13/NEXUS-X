@@ -1,0 +1,270 @@
+NEXUS X V7.0 - READ-ONLY API COMPATIBILITY AUDIT
+Project root: D:\Nexus project
+Python files inspected: 18
+No project modules were imported or executed.
+No existing source files were modified.
+========================================================================
+
+FILE: 08_KNOWLEDGE_LAB\knowledge_indexer_v1.py
+  MODULE FUNCTION: build_index(project_root, max_files=500, max_file_bytes=262144)
+
+FILE: 08_KNOWLEDGE_LAB\knowledge_search_v1.py
+  MODULE FUNCTION: search_index(index, query, limit=10)
+
+FILE: 23_UNIFIED_PLATFORM_V6\nexus_x_v6_3_1_integration_hub.py
+  CLASS: NexusXUnifiedPlatformV63 | BASES: none
+    METHOD: __init__(self, secure_facade=None, memory=None, research_agent=None, connector=None)
+    METHOD: _initialize_secure_facade(self)
+    METHOD: _initialize_memory(self)
+    METHOD: _initialize_research(self)
+    METHOD: _initialize_connector(self)
+    METHOD: health(self, check_ai=False)
+    METHOD: create_code_draft(self, task, model, relative_path)
+    METHOD: approve_draft(self, engine_approval_id, approved)
+    METHOD: apply_approved_draft(self, engine_approval_id)
+    METHOD: remember_context(self, content, category='development', tags=None, source='nexus_v6_3')
+    METHOD: recall_context(self, query='', category=None, tags=None, limit=10)
+    METHOD: prepare_research(self, query)
+    METHOD: self_test(self)
+
+FILE: 23_UNIFIED_PLATFORM_V6\nexus_x_v6_3_integration_hub.py
+  CLASS: NexusXUnifiedPlatformV63 | BASES: none
+    METHOD: __init__(self, secure_facade=None, memory=None, research_agent=None, connector=None)
+    METHOD: _initialize_secure_facade(self)
+    METHOD: _initialize_memory(self)
+    METHOD: _initialize_research(self)
+    METHOD: _initialize_connector(self)
+    METHOD: health(self, check_ai=False)
+    METHOD: create_code_draft(self, task, model, relative_path)
+    METHOD: approve_draft(self, engine_approval_id, approved)
+    METHOD: apply_approved_draft(self, engine_approval_id)
+    METHOD: remember_context(self, content, category='development', tags=None, source='nexus_v6_3')
+    METHOD: recall_context(self, query='', category=None, tags=None, limit=10)
+    METHOD: prepare_research(self, query)
+    METHOD: self_test(self)
+
+FILE: 23_UNIFIED_PLATFORM_V6\nexus_x_v6_4_integration_hub.py
+  CLASS: NexusXUnifiedPlatformV64 | BASES: NexusXUnifiedPlatformV63
+    METHOD: check_ai_runtime(self)
+    METHOD: health(self, check_ai=False)
+    METHOD: prepare_research(self, query)
+    METHOD: self_test(self)
+
+FILE: 23_UNIFIED_PLATFORM_V6\nexus_x_v6_5_unified_hub.py
+  CLASS: NexusXUnifiedPlatformV65Hub | BASES: none
+    METHOD: __init__(self, project_root=None, secure_facade=None, memory_adapter=None, research_agent=None, connector=None, research_registry=None)
+    METHOD: health(self, check_ai=False)
+    METHOD: self_test(self)
+    METHOD: prepare_research(self, query)
+    METHOD: build_context(self, query='', category=None, tags=None, limit=5)
+    METHOD: remember_exchange(self, prompt, response, approved=False)
+    METHOD: generate_text(self, model, prompt, allow_live=False)
+    METHOD: research_search(self, provider_name, query, allow_live=False)
+
+FILE: 23_UNIFIED_PLATFORM_V6\test_nexus_x_v6_5_unified_hub.py
+  CLASS: FakeFacade | BASES: none
+    METHOD: health(self)
+  CLASS: FakeMemory | BASES: none
+    METHOD: __init__(self)
+    METHOD: health(self)
+    METHOD: remember(self, content, category='development', tags=None, source='test')
+    METHOD: recall(self, query='', category=None, tags=None, limit=10)
+  CLASS: FakeResearch | BASES: none
+    METHOD: health(self)
+    METHOD: prepare(self, query)
+  CLASS: FakeConnector | BASES: none
+    METHOD: __init__(self)
+    METHOD: check_status(self)
+    METHOD: _request(self, endpoint, method='GET', payload=None)
+  CLASS: UnifiedHubTests | BASES: unittest.TestCase
+    METHOD: setUp(self)
+    METHOD: test_unified_hub_initializes(self)
+    METHOD: test_health_does_not_check_live_ai_by_default(self)
+    METHOD: test_combined_self_test(self)
+    METHOD: test_research_is_preparation_only(self)
+    METHOD: test_ai_live_call_disabled_by_default(self)
+    METHOD: test_memory_requires_explicit_approval(self)
+    METHOD: test_approved_memory_exchange(self)
+    METHOD: test_context_recall(self)
+    METHOD: test_research_live_call_disabled(self)
+    METHOD: test_execution_and_file_application_remain_disabled(self)
+
+FILE: 23_UNIFIED_PLATFORM_V6\tests\test_v6_3_integration_hub.py
+  CLASS: FakeFacade | BASES: none
+    METHOD: health(self)
+    METHOD: create_code_draft(self, task, model, relative_path)
+    METHOD: approve_draft(self, approval_id, approved)
+  CLASS: FakeMemory | BASES: none
+    METHOD: health(self)
+    METHOD: remember(self, content, category, tags, source)
+    METHOD: recall(self, query, category, tags, limit)
+  CLASS: FakeResearch | BASES: none
+    METHOD: health(self)
+    METHOD: prepare(self, query)
+  CLASS: FakeConnector | BASES: none
+    METHOD: check_status(self)
+  CLASS: V63IntegrationTests | BASES: unittest.TestCase
+    METHOD: setUp(self)
+    METHOD: test_version(self)
+    METHOD: test_health_does_not_check_ai_by_default(self)
+    METHOD: test_execution_and_file_application_disabled(self)
+    METHOD: test_file_application_is_blocked(self)
+    METHOD: test_draft_delegates_to_secure_facade(self)
+    METHOD: test_approval_delegates_to_secure_facade(self)
+    METHOD: test_invalid_approval_rejected(self)
+    METHOD: test_memory_adapter_delegation(self)
+    METHOD: test_research_reports_preparation_only(self)
+    METHOD: test_self_test(self)
+
+FILE: 24_REAL_RESEARCH_ENGINE_V6_6\nexus_v6_6_research_engine.py
+  CLASS: _NoRedirectHandler | BASES: urllib.request.HTTPRedirectHandler
+    METHOD: redirect_request(self, req, fp, code, msg, headers, newurl)
+  CLASS: _SearchResultParser | BASES: HTMLParser
+    METHOD: __init__(self)
+    METHOD: _has_class(attrs, wanted)
+    METHOD: handle_starttag(self, tag, attrs)
+    METHOD: handle_data(self, data)
+    METHOD: handle_endtag(self, tag)
+  CLASS: NexusV66DuckDuckGoProvider | BASES: none
+    METHOD: __init__(self, timeout=12, max_results=8, opener=None)
+    METHOD: health(self)
+    METHOD: _safe_result_url(raw_url)
+    METHOD: search(self, query)
+  CLASS: NexusV66ResearchIntegration | BASES: none
+    METHOD: __init__(self, hub, provider=None)
+    METHOD: health(self)
+    METHOD: search(self, query, allow_live=False)
+
+FILE: 24_REAL_RESEARCH_ENGINE_V6_6\test_nexus_v6_6_research_engine.py
+  CLASS: FakeResponse | BASES: none
+    METHOD: __init__(self, body)
+    METHOD: read(self, size=-1)
+    METHOD: close(self)
+  CLASS: FakeOpener | BASES: none
+    METHOD: __init__(self, body)
+    METHOD: open(self, request, timeout)
+  CLASS: FakeRegistry | BASES: none
+    METHOD: __init__(self)
+    METHOD: register(self, name, provider)
+    METHOD: search(self, provider_name, query, allow_live=False)
+  CLASS: FakeHub | BASES: none
+    METHOD: __init__(self)
+    METHOD: research_search(self, provider_name, query, allow_live=False)
+  CLASS: ResearchEngineTests | BASES: unittest.TestCase
+    METHOD: setUp(self)
+    METHOD: test_health_interface(self)
+    METHOD: test_query_validation(self)
+    METHOD: test_extracts_safe_results(self)
+    METHOD: test_request_uses_fixed_https_endpoint(self)
+    METHOD: test_live_research_requires_opt_in(self)
+    METHOD: test_hub_integration(self)
+    METHOD: test_private_and_non_https_urls_rejected(self)
+    METHOD: test_automatic_memory_and_execution_remain_disabled(self)
+
+FILE: 25_SELF_DEVELOPMENT_V6_7\nexus_v6_7_1_code_draft_guard.py
+  CLASS: NexusV671CodeDraftGuard | BASES: none
+    METHOD: __init__(self, connector)
+    METHOD: __getattr__(self, name)
+    METHOD: normalize_python(code)
+    METHOD: generate_code(self, model, task)
+  CLASS: NexusV671SelfDevelopmentEngine | BASES: NexusV67SelfDevelopmentEngine
+    METHOD: from_local_ollama(cls, project_root, model_timeout=60)
+    METHOD: submit_task(self, description, model, relative_path, allow_live=False)
+
+FILE: 25_SELF_DEVELOPMENT_V6_7\nexus_v6_7_self_development_engine.py
+  CLASS: NexusV67SelfDevelopmentEngine | BASES: none
+    METHOD: __init__(self, runtime, project_root)
+    METHOD: from_v5_runtime(cls, project_root, connector=None)
+    METHOD: _validate_target(self, relative_path)
+    METHOD: health(self)
+    METHOD: submit_task(self, description, model, relative_path, allow_live=False)
+    METHOD: history(self, limit=50)
+    METHOD: self_test(self)
+
+FILE: 25_SELF_DEVELOPMENT_V6_7\test_nexus_v6_7_1_code_draft_guard.py
+  CLASS: FakeConnector | BASES: none
+    METHOD: __init__(self, response)
+    METHOD: generate_code(self, model, task)
+  CLASS: FakeEngine | BASES: none
+    METHOD: __init__(self, root)
+    METHOD: _safe_path(self, relative_path)
+  CLASS: FakeCoordinator | BASES: none
+    METHOD: __init__(self, status='AWAITING_HUMAN_APPROVAL')
+    METHOD: run(self, description, model, relative_path)
+  CLASS: FakeRuntime | BASES: none
+    METHOD: __init__(self, root, status='AWAITING_HUMAN_APPROVAL')
+  CLASS: GuardTests | BASES: unittest.TestCase
+    METHOD: test_plain_python_passes(self)
+    METHOD: test_python_fence_is_removed(self)
+    METHOD: test_unlabelled_fence_is_removed(self)
+    METHOD: test_json_dictionary_rejected_as_python(self)
+    METHOD: test_invalid_syntax_rejected(self)
+    METHOD: test_empty_response_rejected(self)
+    METHOD: test_multiple_code_blocks_rejected(self)
+    METHOD: test_connector_response_is_normalized(self)
+    METHOD: test_connector_json_response_rejected(self)
+    METHOD: test_execution_flag_remains_false(self)
+    METHOD: test_review_failure_status_is_propagated(self)
+    METHOD: test_success_waits_for_human_approval(self)
+
+FILE: 25_SELF_DEVELOPMENT_V6_7\test_nexus_v6_7_self_development_engine.py
+  CLASS: FakeEngine | BASES: none
+    METHOD: __init__(self, root)
+    METHOD: _safe_path(self, relative_path)
+  CLASS: FakeCoordinator | BASES: none
+    METHOD: __init__(self)
+    METHOD: run(self, description, model, relative_path)
+  CLASS: FakeRuntime | BASES: none
+    METHOD: __init__(self, root)
+  CLASS: SelfDevelopmentTests | BASES: unittest.TestCase
+    METHOD: setUp(self)
+    METHOD: tearDown(self)
+    METHOD: test_health_reports_safe_defaults(self)
+    METHOD: test_live_ai_requires_explicit_opt_in(self)
+    METHOD: test_explicit_opt_in_calls_v5_coordinator(self)
+    METHOD: test_empty_task_rejected(self)
+    METHOD: test_empty_model_rejected(self)
+    METHOD: test_parent_traversal_rejected(self)
+    METHOD: test_absolute_path_rejected(self)
+    METHOD: test_history_contains_only_process_sessions(self)
+    METHOD: test_invalid_history_limit_rejected(self)
+    METHOD: test_runtime_root_mismatch_rejected(self)
+    METHOD: test_self_test_passes(self)
+
+FILE: 26_CENTRAL_ORCHESTRATION_V6_8\nexus_v6_8_central_orchestrator.py
+  CLASS: AgentRecord | BASES: none
+  CLASS: NexusV68AgentRegistry | BASES: none
+    METHOD: __init__(self)
+    METHOD: register(self, name, capabilities)
+    METHOD: find_agents(self, capability)
+    METHOD: list_agents(self)
+    METHOD: health(self)
+  CLASS: NexusV68CentralOrchestrator | BASES: none
+    METHOD: __init__(self)
+    METHOD: submit_task(self, description, capability, priority=3)
+    METHOD: get_task(self, task_id)
+    METHOD: list_tasks(self)
+    METHOD: health(self)
+    METHOD: self_test(self)
+
+FILE: 26_CENTRAL_ORCHESTRATION_V6_8\nexus_v6_8_dashboard.py
+  CLASS: NexusV68Dashboard | BASES: none
+    METHOD: __init__(self, orchestrator, integration_layer)
+    METHOD: snapshot(self)
+    METHOD: render_text(self)
+
+FILE: 27_COMBINED_INTEGRATION_V6_9\nexus_v6_9_dashboard.py
+  CLASS: NexusV69Dashboard | BASES: none
+    METHOD: __init__(self, controller, audit)
+    METHOD: snapshot(self)
+    METHOD: render_text(self)
+
+FILE: 27_COMBINED_INTEGRATION_V6_9\nexus_v6_9_integration_controller.py
+  CLASS: NexusV69IntegrationController | BASES: none
+    METHOD: __init__(self, orchestrator)
+    METHOD: register_adapter(self, name, capabilities, component_path)
+    METHOD: list_adapters(self)
+    METHOD: plan_task(self, description, capability, priority=3)
+    METHOD: request_approval(self, task_id, purpose)
+    METHOD: resolve_approval(self, approval_id, approved)
+    METHOD: health(self)

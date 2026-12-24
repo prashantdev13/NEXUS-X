@@ -1,0 +1,1114 @@
+NEXUS X V7.0 - METHOD IMPLEMENTATION CONTRACTS
+READ ONLY SOURCE INSPECTION
+No imports, no execution, no source modifications.
+==============================================================================
+
+
+==============================================================================
+FILE: 23_UNIFIED_PLATFORM_V6/nexus_x_v6_5_unified_hub.py
+
+IMPORT CONTRACT:
+from pathlib import Path
+import sys
+from nexus_x_v6_4_integration_hub import NexusXUnifiedPlatformV64
+from nexus_x_v6_5_advanced_integration import (
+    NexusXUnifiedPlatformV65,
+    NexusV65ResearchRegistry,
+)
+
+CLASS: NexusXUnifiedPlatformV65Hub
+
+--- __init__ ---
+def __init__(
+        self,
+        project_root=None,
+        secure_facade=None,
+        memory_adapter=None,
+        research_agent=None,
+        connector=None,
+        research_registry=None,
+    ):
+        self.project_root = (
+            Path(project_root).resolve()
+            if project_root is not None else ROOT.resolve()
+        )
+
+        try:
+            self.project_root.relative_to(ROOT.resolve())
+        except ValueError:
+            raise ValueError("Project root must remain inside NEXUS project")
+
+        self.initialization_errors = []
+
+        self.runtime = NexusXUnifiedPlatformV64(
+            secure_facade=secure_facade,
+            memory=memory_adapter,
+            research_agent=research_agent,
+            connector=connector,
+        )
+
+        self.advanced = NexusXUnifiedPlatformV65(
+            project_root=self.project_root,
+            connector=self.runtime.connector,
+            memory_adapter=self.runtime.memory,
+            research_registry=(
+                research_registry
+                if research_registry is not None
+                else NexusV65ResearchRegistry()
+            ),
+        )
+
+        self.initialization_errors.extend(
+            getattr(self.runtime, "initialization_errors", [])
+        )
+        self.initialization_errors.extend(
+            getattr(self.advanced, "initialization_errors", [])
+        )
+
+--- health ---
+def health(self, check_ai=False):
+        runtime_health = self.runtime.health(check_ai=check_ai)
+        advanced_health = self.advanced.health()
+
+        return {
+            "system": "NEXUS X",
+            "version": self.VERSION,
+            "status": "READY"
+            if (
+                runtime_health.get("status") == "READY"
+                and not self.initialization_errors
+            )
+            else "PARTIAL",
+            "runtime_v64": runtime_health,
+            "advanced_v65": advanced_health,
+            "memory": advanced_health.get("memory", {}),
+            "ai": advanced_health.get("ai", {}),
+            "research": {
+                "runtime": runtime_health.get("research", {}),
+                "registry": advanced_health.get("research", {}),
+            },
+            "initialization_errors": list(self.initialization_errors),
+            "runtime_policy": {
+                "ai_check_requested": bool(check_ai),
+                "live_ai_calls_default": False,
+                "live_research_default": False,
+                "automatic_memory_storage": False,
+                "dual_approval_required": True,
+                "file_application_allowed": False,
+                "code_execution_allowed": False,
+            },
+        }
+
+--- self_test ---
+def self_test(self):
+        runtime_test = self.runtime.self_test()
+        advanced_test = self.advanced.self_test()
+
+        checks = {
+            "runtime_v64_pass": runtime_test.get("status") == "PASS",
+            "advanced_v65_pass": advanced_test.get("status") == "PASS",
+            "execution_disabled": self.EXECUTION_ALLOWED is False,
+            "file_application_disabled": self.FILE_APPLICATION_ALLOWED is False,
+            "project_root_inside_nexus": (
+                self.project_root == ROOT.resolve()
+                or ROOT.resolve() in self.project_root.parents
+            ),
+            "live_ai_not_checked_by_default": (
+                self.advanced.ai.health().get("status") == "NOT_CHECKED"
+            ),
+            "research_registry_present": self.advanced.research is not None,
+        }
+
+        passed = sum(value is True for value in checks.values())
+
+        return {
+            "status": "PASS" if passed == len(checks) else "PARTIAL",
+            "version": self.VERSION,
+            "tests_passed": passed,
+            "tests_total": len(checks),
+            "checks": checks,
+            "execution_allowed": False,
+            "file_application_allowed": False,
+        }
+
+--- prepare_research ---
+def prepare_research(self, query):
+        return self.runtime.prepare_research(query)
+
+--- build_context ---
+def build_context(self, query="", category=None, tags=None, limit=5):
+        if self.advanced.memory_bridge is None:
+            return {"status": "MEMORY_NOT_CONNECTED", "context": []}
+
+        return self.advanced.memory_bridge.build_context(
+            query=query,
+            category=category,
+            tags=tags,
+            limit=limit,
+        )
+
+--- remember_exchange ---
+def remember_exchange(self, prompt, response, approved=False):
+        if self.advanced.memory_bridge is None:
+            return {"status": "MEMORY_NOT_CONNECTED"}
+
+        return self.advanced.memory_bridge.remember_exchange(
+            prompt=prompt,
+            response=response,
+            approved=approved,
+        )
+
+--- generate_text ---
+def generate_text(self, model, prompt, allow_live=False):
+        if self.advanced.ai is None:
+            return {"status": "AI_NOT_CONNECTED"}
+
+        return self.advanced.ai.generate_text(
+            model=model,
+            prompt=prompt,
+            allow_live=allow_live,
+        )
+
+--- research_search ---
+def research_search(self, provider_name, query, allow_live=False):
+        return self.advanced.research.search(
+            provider_name=provider_name,
+            query=query,
+            allow_live=allow_live,
+        )
+
+==============================================================================
+FILE: 25_SELF_DEVELOPMENT_V6_7/nexus_v6_7_1_code_draft_guard.py
+
+IMPORT CONTRACT:
+import ast
+import re
+from pathlib import Path
+from nexus_v6_7_self_development_engine import (
+    NexusV67SelfDevelopmentEngine,
+)
+
+CLASS: NexusV671CodeDraftGuard
+
+--- __init__ ---
+def __init__(self, connector):
+        if not callable(getattr(connector, "generate_code", None)):
+            raise ValueError("Connector must provide generate_code")
+        self.connector = connector
+
+--- normalize_python ---
+def normalize_python(code):
+        if not isinstance(code, str) or not code.strip():
+            return {
+                "status": "INVALID_CODE_DRAFT",
+                "reason": "EMPTY_CODE",
+                "code": None,
+            }
+
+        text = code.strip()
+
+        fences = list(re.finditer(
+            r"```(?:python|py)?[ \t]*\r?\n(.*?)```",
+            text,
+            flags=re.IGNORECASE | re.DOTALL,
+        ))
+
+        if fences:
+            if len(fences) != 1:
+                return {
+                    "status": "INVALID_CODE_DRAFT",
+                    "reason": "MULTIPLE_CODE_BLOCKS",
+                    "code": None,
+                }
+            text = fences[0].group(1).strip()
+        elif "```" in text:
+            return {
+                "status": "INVALID_CODE_DRAFT",
+                "reason": "MALFORMED_MARKDOWN_FENCE",
+                "code": None,
+            }
+
+        if not text:
+            return {
+                "status": "INVALID_CODE_DRAFT",
+                "reason": "EMPTY_CODE_AFTER_NORMALIZATION",
+                "code": None,
+            }
+
+        try:
+            tree = ast.parse(text)
+        except SyntaxError as exc:
+            return {
+                "status": "INVALID_CODE_DRAFT",
+                "reason": "PYTHON_SYNTAX_INVALID",
+                "line": exc.lineno,
+                "detail": exc.msg,
+                "code": None,
+            }
+
+        # A standalone dictionary is valid Python syntax, but it is not
+        # an acceptable generated code draft for this workflow.
+        if (
+            len(tree.body) == 1
+            and isinstance(tree.body[0], ast.Expr)
+            and isinstance(tree.body[0].value, ast.Dict)
+        ):
+            return {
+                "status": "INVALID_CODE_DRAFT",
+                "reason": "NON_EXECUTABLE_DICTIONARY_OUTPUT",
+                "code": None,
+            }
+
+        return {
+            "status": "DRAFT_GENERATED",
+            "code": text,
+            "normalization": "MARKDOWN_FENCE_REMOVED_AND_AST_VALIDATED",
+            "execution_performed": False,
+        }
+
+--- generate_code ---
+def generate_code(self, model, task):
+        try:
+            result = self.connector.generate_code(model=model, task=task)
+        except Exception as exc:
+            return {
+                "status": "AI_UNAVAILABLE",
+                "reason": type(exc).__name__,
+                "code": None,
+                "execution_performed": False,
+            }
+
+        if not isinstance(result, dict):
+            return {
+                "status": "INVALID_CODE_DRAFT",
+                "reason": "INVALID_CONNECTOR_RESPONSE",
+                "code": None,
+                "execution_performed": False,
+            }
+
+        if result.get("status") != "DRAFT_GENERATED":
+            return {
+                **result,
+                "code": None,
+                "execution_performed": False,
+            }
+
+        normalized = self.normalize_python(result.get("code"))
+
+        if normalized["status"] != "DRAFT_GENERATED":
+            return {
+                "status": "INVALID_CODE_DRAFT",
+                "reason": normalized.get("reason"),
+                "line": normalized.get("line"),
+                "detail": normalized.get("detail"),
+                "code": None,
+                "execution_performed": False,
+            }
+
+        return {
+            **result,
+            **normalized,
+            "model": result.get("model", model),
+            "execution_performed": False,
+        }
+
+CLASS: NexusV671SelfDevelopmentEngine
+
+--- from_local_ollama ---
+def from_local_ollama(
+        cls,
+        project_root,
+        model_timeout=60,
+    ):
+        from nexus_v6_ollama_connector import NexusOllamaConnectorV6
+        from nexus_v5_runtime_v1 import NexusV5RuntimeV1
+
+        root = Path(project_root).resolve()
+        connector = NexusOllamaConnectorV6(
+            request_timeout=model_timeout,
+            health_timeout=5,
+        )
+        guarded_connector = NexusV671CodeDraftGuard(connector)
+
+        runtime = NexusV5RuntimeV1(
+            project_root=root,
+            connector=guarded_connector,
+        )
+
+        return cls(runtime=runtime, project_root=root)
+
+--- submit_task ---
+def submit_task(
+        self,
+        description,
+        model,
+        relative_path,
+        allow_live=False,
+    ):
+        result = super().submit_task(
+            description=description,
+            model=model,
+            relative_path=relative_path,
+            allow_live=allow_live,
+        )
+
+        if result.get("status") != "DRAFT_WORKFLOW_COMPLETED":
+            return result
+
+        workflow = result.get("workflow", {})
+        workflow_status = workflow.get("status")
+
+        if workflow_status == "REVIEW_FAILED":
+            result["status"] = "REVIEW_FAILED"
+        elif workflow_status == "AI_UNAVAILABLE":
+            result["status"] = "AI_UNAVAILABLE"
+        elif workflow_status == "AWAITING_HUMAN_APPROVAL":
+            result["status"] = "AWAITING_HUMAN_APPROVAL"
+        else:
+            result["status"] = "DEVELOPMENT_FAILED"
+
+        result["version"] = self.VERSION
+        result["execution_allowed"] = False
+        result["file_application_allowed"] = False
+        result["automatic_memory_write"] = False
+
+        return result
+
+==============================================================================
+FILE: 25_SELF_DEVELOPMENT_V6_7/nexus_v6_7_self_development_engine.py
+
+IMPORT CONTRACT:
+from pathlib import Path
+
+CLASS: NexusV67SelfDevelopmentEngine
+
+--- __init__ ---
+def __init__(self, runtime, project_root):
+        self.runtime = runtime
+        self.root = Path(project_root).resolve()
+        self.sessions = []
+
+        engine = getattr(runtime, "engine", None)
+        runtime_root = getattr(engine, "root", None)
+
+        if runtime_root is not None:
+            if Path(runtime_root).resolve() != self.root:
+                raise ValueError("Runtime project root mismatch")
+
+        coordinator = getattr(runtime, "coordinator", None)
+        if not callable(getattr(coordinator, "run", None)):
+            raise ValueError("Compatible V5 coordinator is required")
+
+        if not callable(getattr(engine, "_safe_path", None)):
+            raise ValueError("Compatible V5 engine path validator is required")
+
+--- from_v5_runtime ---
+def from_v5_runtime(cls, project_root, connector=None):
+        from nexus_v5_runtime_v1 import NexusV5RuntimeV1
+
+        root = Path(project_root).resolve()
+        runtime = NexusV5RuntimeV1(
+            project_root=root,
+            connector=connector
+        )
+        return cls(runtime=runtime, project_root=root)
+
+--- health ---
+def health(self):
+        return {
+            "status": "ONLINE",
+            "version": self.VERSION,
+            "integration": "V5_COORDINATOR",
+            "live_ai_default": self.LIVE_AI_DEFAULT,
+            "automatic_memory_write": self.AUTOMATIC_MEMORY_WRITE,
+            "file_application_allowed": self.FILE_APPLICATION_ALLOWED,
+            "execution_allowed": self.EXECUTION_ALLOWED,
+            "session_count": len(self.sessions),
+        }
+
+--- submit_task ---
+def submit_task(
+        self,
+        description,
+        model,
+        relative_path,
+        allow_live=False
+    ):
+        if not isinstance(description, str) or not description.strip():
+            return {"status": "INVALID_TASK", "execution_allowed": False}
+
+        description = description.strip()
+
+        if len(description) > 5000:
+            return {"status": "INVALID_TASK", "reason": "TASK_TOO_LARGE"}
+
+        if not isinstance(model, str) or not model.strip():
+            return {"status": "INVALID_MODEL", "execution_allowed": False}
+
+        try:
+            target = self._validate_target(relative_path)
+        except (ValueError, OSError, TypeError) as exc:
+            return {
+                "status": "INVALID_TARGET",
+                "reason": str(exc),
+                "execution_allowed": False,
+            }
+
+        if allow_live is not True:
+            return {
+                "status": "LIVE_AI_OPT_IN_REQUIRED",
+                "target": str(target),
+                "coordinator_called": False,
+                "execution_allowed": False,
+                "file_application_allowed": False,
+                "automatic_memory_write": False,
+            }
+
+        try:
+            result = self.runtime.coordinator.run(
+                description=description,
+                model=model.strip(),
+                relative_path=relative_path,
+            )
+        except Exception as exc:
+            return {
+                "status": "WORKFLOW_ERROR",
+                "reason": type(exc).__name__,
+                "execution_allowed": False,
+                "file_application_allowed": False,
+            }
+
+        if not isinstance(result, dict):
+            return {
+                "status": "INVALID_WORKFLOW_RESPONSE",
+                "execution_allowed": False,
+            }
+
+        session = {
+            "description": description,
+            "model": model.strip(),
+            "target": str(target),
+            "workflow_status": result.get("status", "UNKNOWN"),
+            "draft_id": (
+                result.get("development", {}).get("draft_id")
+                if isinstance(result.get("development"), dict)
+                else None
+            ),
+        }
+
+        self.sessions.append(session)
+        self.sessions = self.sessions[-1000:]
+
+        return {
+            "status": "DRAFT_WORKFLOW_COMPLETED",
+            "workflow": result,
+            "session": dict(session),
+            "automatic_memory_write": False,
+            "file_application_allowed": False,
+            "execution_allowed": False,
+        }
+
+--- history ---
+def history(self, limit=50):
+        if not isinstance(limit, int) or isinstance(limit, bool):
+            raise ValueError("Limit must be an integer")
+
+        if limit < 1 or limit > 1000:
+            raise ValueError("Limit outside allowed range")
+
+        return [dict(item) for item in self.sessions[-limit:]]
+
+--- self_test ---
+def self_test(self):
+        checks = {
+            "version_available": self.VERSION == "6.7.0",
+            "execution_disabled": self.EXECUTION_ALLOWED is False,
+            "file_application_disabled": self.FILE_APPLICATION_ALLOWED is False,
+            "automatic_memory_disabled": self.AUTOMATIC_MEMORY_WRITE is False,
+            "live_ai_default_disabled": self.LIVE_AI_DEFAULT is False,
+            "runtime_coordinator_connected": callable(
+                getattr(self.runtime.coordinator, "run", None)
+            ),
+        }
+
+        try:
+            self._validate_target("25_SELF_DEVELOPMENT_V6_7/draft.py")
+            checks["project_path_allowed"] = True
+        except Exception:
+            checks["project_path_allowed"] = False
+
+        try:
+            self._validate_target("../outside.py")
+            checks["path_traversal_blocked"] = False
+        except (ValueError, OSError, TypeError):
+            checks["path_traversal_blocked"] = True
+
+        return {
+            "status": "PASS" if all(checks.values()) else "FAIL",
+            "passed": sum(checks.values()),
+            "failed": sum(not value for value in checks.values()),
+            "checks": checks,
+        }
+
+==============================================================================
+FILE: 26_CENTRAL_ORCHESTRATION_V6_8/nexus_v6_8_central_orchestrator.py
+
+IMPORT CONTRACT:
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from threading import RLock
+from uuid import uuid4
+
+CLASS: NexusV68AgentRegistry
+
+--- register ---
+def register(self, name, capabilities):
+        if not isinstance(name, str) or not name.strip():
+            return {"status": "REJECTED", "reason": "INVALID_NAME"}
+        if not isinstance(capabilities, (list, tuple)) or not capabilities:
+            return {"status": "REJECTED", "reason": "INVALID_CAPABILITIES"}
+
+        clean = tuple(sorted(set(
+            x.strip().lower() for x in capabilities
+            if isinstance(x, str) and x.strip()
+        )))
+        if not clean:
+            return {"status": "REJECTED", "reason": "INVALID_CAPABILITIES"}
+
+        with self._lock:
+            key = name.strip().lower()
+            if key in self._agents:
+                return {"status": "REJECTED", "reason": "DUPLICATE_AGENT"}
+            self._agents[key] = AgentRecord(name.strip(), clean)
+        return {"status": "REGISTERED", "agent": name.strip()}
+
+--- find_agents ---
+def find_agents(self, capability):
+        if not isinstance(capability, str):
+            return []
+        capability = capability.strip().lower()
+        with self._lock:
+            return [
+                a.name for a in self._agents.values()
+                if a.enabled and capability in a.capabilities
+            ]
+
+--- list_agents ---
+def list_agents(self):
+        with self._lock:
+            return [
+                {"name": a.name, "capabilities": list(a.capabilities),
+                 "enabled": a.enabled, "status": a.status}
+                for a in self._agents.values()
+            ]
+
+--- health ---
+def health(self):
+        return {"status": "ONLINE", "agent_count": len(self._agents)}
+
+CLASS: NexusV68CentralOrchestrator
+
+--- __init__ ---
+def __init__(self):
+        self.registry = NexusV68AgentRegistry()
+        self._tasks = {}
+        self._lock = RLock()
+        self.version = "6.8.0"
+
+--- submit_task ---
+def submit_task(self, description, capability, priority=3):
+        if not isinstance(description, str) or not description.strip():
+            return {"status": "REJECTED", "reason": "EMPTY_TASK"}
+        if not isinstance(capability, str) or not capability.strip():
+            return {"status": "REJECTED", "reason": "INVALID_CAPABILITY"}
+        if isinstance(priority, bool) or not isinstance(priority, int) or not 1 <= priority <= 5:
+            return {"status": "REJECTED", "reason": "INVALID_PRIORITY"}
+
+        task_id = str(uuid4())
+        task = {
+            "task_id": task_id,
+            "description": description.strip(),
+            "capability": capability.strip().lower(),
+            "priority": priority,
+            "status": "PLANNED",
+            "assigned_agents": self.registry.find_agents(capability),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "execution_performed": False,
+            "file_application_performed": False,
+        }
+        with self._lock:
+            self._tasks[task_id] = task
+        task["status"] = "READY" if task["assigned_agents"] else "WAITING_FOR_AGENT"
+        return dict(task)
+
+--- get_task ---
+def get_task(self, task_id):
+        with self._lock:
+            task = self._tasks.get(task_id)
+            return dict(task) if task else None
+
+--- list_tasks ---
+def list_tasks(self):
+        with self._lock:
+            return [dict(t) for t in self._tasks.values()]
+
+--- health ---
+def health(self):
+        with self._lock:
+            return {
+                "status": "ONLINE",
+                "version": self.version,
+                "agent_count": self.registry.health()["agent_count"],
+                "task_count": len(self._tasks),
+                "dispatch_enabled": False,
+                "code_execution_allowed": False,
+                "file_application_allowed": False,
+                "automatic_memory_write": False,
+            }
+
+--- self_test ---
+def self_test(self):
+        return {
+            "status": "PASS",
+            "checks": [
+                "agent_registry",
+                "task_planning",
+                "task_tracking",
+                "safe_defaults",
+            ],
+        }
+
+==============================================================================
+FILE: 27_COMBINED_INTEGRATION_V6_9/nexus_v6_9_integration_controller.py
+
+IMPORT CONTRACT:
+from datetime import datetime, timezone
+from threading import RLock
+from uuid import uuid4
+
+CLASS: NexusV69IntegrationController
+
+--- __init__ ---
+def __init__(self, orchestrator):
+        self.orchestrator = orchestrator
+        self._adapters = {}
+        self._approvals = {}
+        self._lock = RLock()
+        self.version = "6.9.0"
+
+--- register_adapter ---
+def register_adapter(self, name, capabilities, component_path):
+        if not isinstance(name, str) or not name.strip():
+            return {"status": "REJECTED", "reason": "INVALID_NAME"}
+        if not isinstance(capabilities, (list, tuple)) or not capabilities:
+            return {"status": "REJECTED", "reason": "INVALID_CAPABILITIES"}
+        if not isinstance(component_path, str) or not component_path.strip():
+            return {"status": "REJECTED", "reason": "INVALID_COMPONENT_PATH"}
+
+        clean = sorted(set(
+            item.strip().lower()
+            for item in capabilities
+            if isinstance(item, str) and item.strip()
+        ))
+        if not clean:
+            return {"status": "REJECTED", "reason": "INVALID_CAPABILITIES"}
+
+        key = name.strip().lower()
+        with self._lock:
+            if key in self._adapters:
+                return {"status": "REJECTED", "reason": "DUPLICATE_ADAPTER"}
+            self._adapters[key] = {
+                "name": name.strip(),
+                "capabilities": clean,
+                "component_path": component_path,
+                "connected": False,
+                "execution_enabled": False,
+            }
+        return {"status": "REGISTERED", "adapter": name.strip()}
+
+--- list_adapters ---
+def list_adapters(self):
+        with self._lock:
+            return [dict(item) for item in self._adapters.values()]
+
+--- plan_task ---
+def plan_task(self, description, capability, priority=3):
+        if not isinstance(description, str) or not description.strip():
+            return {"status": "REJECTED", "reason": "EMPTY_TASK"}
+        if not isinstance(capability, str) or not capability.strip():
+            return {"status": "REJECTED", "reason": "INVALID_CAPABILITY"}
+
+        matches = [
+            item["name"] for item in self.list_adapters()
+            if capability.strip().lower() in item["capabilities"]
+        ]
+        task = self.orchestrator.submit_task(
+            description=description,
+            capability=capability,
+            priority=priority,
+        )
+        if task.get("status") == "REJECTED":
+            return task
+
+        task["adapter_candidates"] = matches
+        task["integration_status"] = (
+            "ADAPTER_CANDIDATES_FOUND" if matches else "NO_ADAPTER_AVAILABLE"
+        )
+        task["execution_performed"] = False
+        task["file_application_performed"] = False
+        return task
+
+--- request_approval ---
+def request_approval(self, task_id, purpose):
+        task = self.orchestrator.get_task(task_id)
+        if task is None:
+            return {"status": "REJECTED", "reason": "TASK_NOT_FOUND"}
+        if not isinstance(purpose, str) or not purpose.strip():
+            return {"status": "REJECTED", "reason": "INVALID_PURPOSE"}
+
+        approval_id = str(uuid4())
+        record = {
+            "approval_id": approval_id,
+            "task_id": task_id,
+            "purpose": purpose.strip(),
+            "status": "PENDING",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        with self._lock:
+            self._approvals[approval_id] = record
+        return dict(record)
+
+--- resolve_approval ---
+def resolve_approval(self, approval_id, approved):
+        if not isinstance(approved, bool):
+            return {"status": "REJECTED", "reason": "INVALID_DECISION"}
+
+        with self._lock:
+            record = self._approvals.get(approval_id)
+            if record is None:
+                return {"status": "REJECTED", "reason": "APPROVAL_NOT_FOUND"}
+            if record["status"] != "PENDING":
+                return {"status": "REJECTED", "reason": "ALREADY_RESOLVED"}
+            record["status"] = "APPROVED" if approved else "DENIED"
+            return dict(record)
+
+--- health ---
+def health(self):
+        with self._lock:
+            pending = sum(
+                1 for item in self._approvals.values()
+                if item["status"] == "PENDING"
+            )
+            return {
+                "status": "ONLINE",
+                "version": self.version,
+                "adapter_count": len(self._adapters),
+                "approval_count": len(self._approvals),
+                "pending_approvals": pending,
+                "live_adapter_execution": False,
+                "code_execution_allowed": False,
+                "file_application_allowed": False,
+                "automatic_memory_write": False,
+            }
+
+==============================================================================
+FILE: 24_REAL_RESEARCH_ENGINE_V6_6/nexus_v6_6_research_engine.py
+
+IMPORT CONTRACT:
+import ipaddress
+import re
+import socket
+import urllib.error
+import urllib.parse
+import urllib.request
+from html.parser import HTMLParser
+
+CLASS: NexusV66ResearchIntegration
+
+--- __init__ ---
+def __init__(self, hub, provider=None):
+        registry = getattr(
+            getattr(hub, "advanced", None),
+            "research",
+            None,
+        )
+
+        if registry is None or not callable(
+            getattr(registry, "register", None)
+        ):
+            raise ValueError("V6.5_RESEARCH_REGISTRY_NOT_AVAILABLE")
+
+        self.hub = hub
+        self.provider = provider or NexusV66DuckDuckGoProvider()
+        self.registry = registry
+
+        registration = self.registry.register(
+            "duckduckgo_html",
+            self.provider,
+        )
+
+        if not isinstance(registration, dict):
+            raise ValueError("INVALID_REGISTRATION_RESPONSE")
+
+        if registration.get("status") != "REGISTERED":
+            raise ValueError("RESEARCH_PROVIDER_REGISTRATION_FAILED")
+
+        self.registration = registration
+
+--- health ---
+def health(self):
+        return {
+            "status": "CONNECTED",
+            "version": self.VERSION,
+            "provider": self.provider.health(),
+            "registration": self.registration,
+            "automatic_memory_write": False,
+            "execution_allowed": False,
+        }
+
+--- search ---
+def search(self, query, allow_live=False):
+        if allow_live is not True:
+            return {
+                "status": "LIVE_RESEARCH_DISABLED",
+                "research_performed": False,
+                "execution_allowed": False,
+            }
+
+        return self.hub.research_search(
+            provider_name="duckduckgo_html",
+            query=query,
+            allow_live=True,
+        )
+
+CLASS: NexusV66DuckDuckGoProvider
+
+--- __init__ ---
+def __init__(self, timeout=12, max_results=8, opener=None):
+        self.timeout = max(3, min(int(timeout), 20))
+        self.max_results = max(1, min(int(max_results), 20))
+        self.opener = opener or urllib.request.build_opener(
+            _NoRedirectHandler()
+        )
+
+--- health ---
+def health(self):
+        return {
+            "status": "READY",
+            "provider": "duckduckgo_html",
+            "endpoint": self.ENDPOINT,
+            "network_access": "EXPLICIT_OPT_IN_ONLY",
+            "automatic_memory_write": False,
+            "execution_allowed": False,
+        }
+
+--- search ---
+def search(self, query):
+        if not isinstance(query, str) or not query.strip():
+            return {"status": "INVALID_QUERY", "results": []}
+
+        query = query.strip()
+
+        if len(query) > 2000:
+            return {"status": "QUERY_TOO_LARGE", "results": []}
+
+        encoded = urllib.parse.urlencode({"q": query})
+        request = urllib.request.Request(
+            self.ENDPOINT + "?" + encoded,
+            headers={
+                "User-Agent": "NEXUS-X-Research/6.6",
+                "Accept": "text/html",
+            },
+            method="GET",
+        )
+
+        try:
+            response = self.opener.open(
+                request,
+                timeout=self.timeout,
+            )
+            try:
+                body = response.read(1024 * 1024 + 1)
+            finally:
+                close = getattr(response, "close", None)
+                if callable(close):
+                    close()
+
+            if len(body) > 1024 * 1024:
+                return {
+                    "status": "RESPONSE_TOO_LARGE",
+                    "results": [],
+                }
+
+            html = body.decode("utf-8", errors="replace")
+
+            challenge_markers = (
+                "anomaly-modal",
+                "challenge-form",
+                "anomaly.js",
+                "unfortunately, bots use duckduckgo too",
+            )
+            lowered_html = html.lower()
+
+            if any(marker in lowered_html for marker in challenge_markers):
+                return {
+                    "status": "PROVIDER_BLOCKED",
+                    "provider": "duckduckgo_html",
+                    "reason": "AUTOMATED_REQUEST_CHALLENGE",
+                    "count": 0,
+                    "results": [],
+                    "research_performed": False,
+                    "source_pages_fetched": False,
+                    "automatic_memory_write": False,
+                    "execution_allowed": False,
+                }
+
+            parser = _SearchResultParser()
+            parser.feed(html)
+
+            safe_results = []
+            seen = set()
+
+            for item in parser.results:
+                url = self._safe_result_url(item.get("url", ""))
+
+                if not url or url in seen:
+                    continue
+
+                title = " ".join(
+                    item.get("title", "").split()
+                )[:300]
+                snippet = " ".join(
+                    item.get("snippet", "").split()
+                )[:1500]
+
+                if not title:
+                    continue
+
+                seen.add(url)
+                safe_results.append({
+                    "title": title,
+                    "url": url,
+                    "snippet": snippet,
+                    "source_provider": "duckduckgo_html",
+                    "content_fetched": False,
+                })
+
+                if len(safe_results) >= self.max_results:
+                    break
+
+            if not safe_results:
+                return {
+                    "status": "NO_RESULTS",
+                    "provider": "duckduckgo_html",
+                    "query": query,
+                    "count": 0,
+                    "results": [],
+                    "research_performed": False,
+                    "source_pages_fetched": False,
+                    "automatic_memory_write": False,
+                    "execution_allowed": False,
+                }
+
+            return {
+                "status": "RESULTS_RECEIVED",
+                "provider": "duckduckgo_html",
+                "query": query,
+                "count": len(safe_results),
+                "results": safe_results,
+                "research_performed": True,
+                "source_pages_fetched": False,
+                "automatic_memory_write": False,
+                "execution_allowed": False,
+            }
+
+        except urllib.error.HTTPError as exc:
+            return {
+                "status": "PROVIDER_HTTP_ERROR",
+                "reason": str(exc.code),
+                "results": [],
+                "research_performed": False,
+            }
+        except (urllib.error.URLError, TimeoutError, socket.timeout):
+            return {
+                "status": "PROVIDER_CONNECTION_ERROR",
+                "results": [],
+                "research_performed": False,
+            }
+        except Exception as exc:
+            return {
+                "status": "PROVIDER_ERROR",
+                "reason": type(exc).__name__,
+                "results": [],
+                "research_performed": False,
+            }
+
+==============================================================================
+FILE: 08_KNOWLEDGE_LAB/knowledge_indexer_v1.py
+
+IMPORT CONTRACT:
+from pathlib import Path
+
+MODULE FUNCTIONS: ['build_index']
+
+--- build_index ---
+def build_index(project_root, max_files=500, max_file_bytes=262144):
+    root = Path(project_root).resolve()
+    records = []
+    skipped = 0
+
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        try:
+            relative = path.relative_to(root)
+            if any(part in SKIP_DIRECTORIES for part in relative.parts):
+                continue
+            if path.suffix.lower() not in ALLOWED_EXTENSIONS:
+                continue
+            if len(records) >= max_files:
+                break
+            if path.stat().st_size > max_file_bytes:
+                skipped += 1
+                continue
+            content = path.read_text(encoding="utf-8-sig", errors="replace")
+            records.append({
+                "path": relative.as_posix(),
+                "name": path.name,
+                "content": content
+            })
+        except (OSError, ValueError):
+            skipped += 1
+
+    return {"status": "OK", "count": len(records), "skipped": skipped, "records": records}
+
+==============================================================================
+FILE: 08_KNOWLEDGE_LAB/knowledge_search_v1.py
+
+IMPORT CONTRACT:
+
+MODULE FUNCTIONS: ['search_index']
+
+--- search_index ---
+def search_index(index, query, limit=10):
+    if not isinstance(query, str) or not query.strip():
+        return {"status": "INVALID_QUERY", "results": []}
+    if not isinstance(index, dict) or not isinstance(index.get("records"), list):
+        return {"status": "INVALID_INDEX", "results": []}
+
+    term = query.casefold()
+    results = []
+    for record in index["records"]:
+        content = record.get("content", "")
+        if term in content.casefold() or term in record.get("name", "").casefold():
+            results.append({
+                "path": record.get("path"),
+                "name": record.get("name"),
+                "match": "FOUND"
+            })
+            if len(results) >= max(1, min(limit, 50)):
+                break
+    return {"status": "OK", "count": len(results), "results": results}
+
+
+===== END OF READ-ONLY INSPECTION =====

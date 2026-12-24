@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS X | Agent Platform V3</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>NEXUS X</h1>
+    <p>COMPLETE AGENT PLATFORM V3</p>
+  </div>
+  <span id="status" class="status">CONNECTING</span>
+</header>
+
+<main>
+<section class="grid">
+  <article><h3>Platform</h3><strong id="version">--</strong></article>
+  <article><h3>Memory</h3><strong id="memory">--</strong></article>
+  <article><h3>AI Engine</h3><strong id="ai">--</strong></article>
+  <article><h3>Execution</h3><strong id="execution">--</strong></article>
+</section>
+
+<section class="panel">
+  <h2>Agent Registry</h2>
+  <pre id="agents">Loading...</pre>
+  <button id="refresh">Refresh Status</button>
+</section>
+
+<section class="panel">
+  <h2>Submit Development Task</h2>
+  <form id="taskForm">
+    <input id="taskTitle" maxlength="200" placeholder="Task title" required>
+    <textarea id="taskDescription" maxlength="5000" placeholder="Describe the task" required></textarea>
+    <select id="priority">
+      <option>NORMAL</option>
+      <option>LOW</option>
+      <option>HIGH</option>
+    </select>
+    <button type="submit">Submit Task</button>
+  </form>
+  <pre id="taskResult">No task submitted.</pre>
+</section>
+
+<section class="panel">
+  <h2>Memory</h2>
+  <input id="memoryInput" maxlength="5000" placeholder="Memory content">
+  <button id="saveMemory">Save Memory</button>
+  <input id="recallInput" placeholder="Search memory">
+  <button id="recallMemory">Recall</button>
+  <pre id="memoryResult">Memory ready.</pre>
+</section>
+
+<section class="panel">
+  <h2>System Self Test</h2>
+  <button id="runTest">Run Self Test</button>
+  <pre id="testResult">Not run.</pre>
+</section>
+
+<section class="panel">
+  <h2>Task Queue</h2>
+  <button id="loadTasks">Load Tasks</button>
+  <pre id="tasks">No tasks loaded.</pre>
+</section>
+</main>
+
+<footer>NEXUS X V3 | Localhost Only | Code Execution Disabled</footer>
+<script src="/app.js"></script>
+</body>
+</html>
